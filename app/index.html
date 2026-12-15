@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Книжный путь</title>
+<meta name="claude:search" content="Интерактивное приложение для самообучения по 20 книгам о привычках, деньгах, мышлении, общении и смысле: Атомные привычки, Психология влияния, Цель, Принципы и другие. Есть конспекты идей, 30-дневный маршрут, колесо баланса, трекер привычек, карточки с интервальным повторением, тесты, дневник и ИИ-наставник. Тёмно-зелёная шапка с книжной полкой из цветных корешков.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Onest:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1412);--ink:light-dark(#14201c,#e6eee9);--mute:light-dark(#56665f,#9db0a8);
+--card:light-dark(#f2f6f3,#141f1b);--card2:light-dark(#e6eee9,#1b2a25);--line:light-dark(#d9e3de,#25362f);
+--band:light-dark(#12392f,#0f2a23);--band2:light-dark(#0b2a22,#0a1e19);--bandink:#f1f6f2;--bandmute:#a9c4b8;
+--acc:#ffd43b;--accink:#1d1a05;--ok:light-dark(#1d7a55,#5fd09f);--bad:light-dark(#c0392b,#ff8a7a);
+--r:14px;--head:'Onest','Golos Text',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+h3{font-size:19px;font-weight:600;line-height:1.25}
+p{margin:0 0 .8em}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{background:var(--band);color:var(--bandink)}
+.band .mute{color:var(--bandmute)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+
+/* шапка */
+claude-header{display:flex;align-items:center;gap:8px;padding:10px max(16px,4vw);background:var(--band2);color:var(--bandink)}
+.logo{font-family:var(--head);font-weight:800;font-size:18px;white-space:nowrap;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:8px}
+.logo svg{flex:none}
+nav{display:flex;gap:2px;flex:1}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;font-size:15px;color:var(--bandmute);min-height:44px;display:flex;align-items:center}
+nav a:hover{color:var(--bandink);background:#ffffff14}
+nav a[aria-current=page]{color:var(--accink);background:var(--acc)}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:12px;border:0;background:var(--acc);color:var(--accink);font-weight:600;text-decoration:none}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.soft{background:var(--card2);color:var(--ink)}
+.band .btn.soft{background:#ffffff1c;color:var(--bandink)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{flex:none;max-width:100%;text-decoration:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.band .chip{border-color:#ffffff40;color:var(--bandink)}
+.band .chip[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.scroll>.chip{white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+
+/* сетки и карточки */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.cols{display:grid;gap:24px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);color:var(--ink);border-radius:var(--r);padding:18px}
+.sect{padding-block:clamp(24px,4vw,48px)}
+.sect+.sect{padding-top:0}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.band .bar{background:#ffffff26}.band .bar i{background:var(--acc)}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:var(--r);text-align:center;color:var(--mute)}
+
+/* полка */
+.shelfbox{position:relative;padding-top:12px}
+.shelf{display:flex;align-items:flex-end;gap:3px;padding:0 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.spine{flex:none;position:relative;border:0;text-decoration:none;border-radius:4px 4px 2px 2px;padding:14px 0;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;
+background:linear-gradient(90deg,#0000002e 0,#ffffff24 18%,#0000 40%,#0000001f 100%),var(--c);box-shadow:inset 0 -6px 0 #0003,inset 0 10px 0 -6px #ffffff40;transition:transform .2s}
+.spine:hover,.spine:focus-visible{transform:translateY(-8px)}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--head);font-weight:600;font-size:13px;line-height:1.1;max-height:100%;overflow:hidden;text-align:center;padding:0 2px}
+.spine::before,.spine::after{content:'';position:absolute;left:5px;right:5px;height:2px;background:#ffffff59}
+.spine::before{top:8px}.spine::after{bottom:10px}
+.spine.lean{transform:rotate(-6deg);transform-origin:bottom right;margin-left:10px}
+.spine.lean:hover{transform:rotate(-6deg) translateY(-8px)}
+.spine .mark{position:absolute;top:-2px;right:6px;width:9px;height:26px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.spine .fill{position:absolute;left:0;bottom:0;height:5px;background:var(--acc);border-radius:0 0 2px 2px}
+.plank{height:16px;background:linear-gradient(#2c5a4c,#1a4236);border-radius:3px;box-shadow:0 14px 18px -10px #0008}
+.plant{flex:none;align-self:flex-end;margin-left:auto;padding-left:10px}
+
+/* главная */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:end;padding-block:clamp(22px,4vw,44px) 22px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#ffffff12;border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-family:var(--head);font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.05}
+.stat b.hi{color:var(--acc)}
+.stat span{font-size:14px;color:var(--bandmute)}
+.kicker{font-size:15px;color:var(--bandmute);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px 14px}
+
+/* привычки */
+.hab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.hab:last-child{border-bottom:0}
+.tick{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;display:grid;place-items:center;font-size:22px;color:transparent}
+.tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.week{display:grid;grid-template-columns:repeat(7,34px);gap:4px}
+.week button{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-size:12px;color:var(--mute);padding:0}
+.week button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.week button.today{border-color:var(--ink)}
+.warn{color:var(--bad);font-size:14px;font-weight:500}
+.hab.mini{grid-template-columns:auto minmax(0,1fr)}
+@media(max-width:560px){.hab{grid-template-columns:auto minmax(0,1fr)}.hab>:nth-child(3){grid-column:1/-1}}
+
+/* книги */
+.bookcard{display:flex;flex-direction:column;gap:10px;text-decoration:none;background:var(--card);border-radius:var(--r);padding:18px}
+.bc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.bc h3{margin:0 0 2px}
+.cover{width:42px;height:58px;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,#0000003d 0 5px,#ffffff2e 5px 7px,#0000 7px),var(--c);box-shadow:0 2px 6px #0000002e}
+.bookcard:hover{background:var(--card2)}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--acc);color:var(--accink)}
+.bookhead{background:var(--c);color:#fff}
+.bookhead .mute{color:#ffffffc4}
+.bookhead .btn.soft{background:#ffffff26;color:#fff}
+.idea{background:var(--card);border-radius:var(--r);padding:18px 18px 14px;display:flex;flex-direction:column;gap:6px}
+.idea.done{background:light-dark(#e5f3ec,#13271f)}
+.idea .how{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.idea .how b{color:var(--ok)}
+.num{font-family:var(--head);font-weight:800;color:var(--mute);font-size:14px}
+.crit{background:var(--card2);border-radius:var(--r);padding:16px 18px;color:var(--ink)}
+
+/* квиз */
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:6px 0;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);min-height:44px}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:light-dark(#e5f3ec,#13271f)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fdecea,#2a1513)}
+.expl{padding:10px 14px;border-radius:10px;background:var(--card2);margin-top:8px;font-size:15px}
+
+/* маршрут */
+.weeks{display:grid;gap:22px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.day{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);min-height:92px}
+.day b{font-family:var(--head);font-size:22px;line-height:1}
+.day.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.day.done .mute{color:#ffffffd0}
+.day.cur{border:2.5px solid var(--ink);box-shadow:0 0 0 4px var(--acc)}
+.panel{background:var(--card);color:var(--ink);border-radius:var(--r);padding:clamp(18px,3vw,28px)}
+
+/* колесо */
+.wheelbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:760px){.wheelbox{grid-template-columns:minmax(0,1fr)}}
+.wheel{width:100%;max-width:440px;aspect-ratio:1;display:block;margin:auto}
+.slider{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:4px 10px;align-items:center;margin-bottom:10px}
+.slider label{font-weight:500;display:flex;align-items:center;gap:8px}
+.slider output{font-family:var(--head);font-weight:800;font-size:20px;text-align:right}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--c);height:28px}
+
+/* карточки */
+.flash{max-width:720px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(20px,4vw,36px);min-height:300px;display:flex;flex-direction:column;gap:14px}
+.flash .front{font-family:var(--head);font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rate button{min-height:52px;border-radius:12px;border:0;font-weight:600;background:var(--card2)}
+.rate button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+@media(max-width:480px){.rate{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* тест ловушек */
+.likert{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0 18px}
+.likert button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.likert button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.trapbar{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 36px;gap:10px;align-items:center;margin:6px 0}
+.trapbar .bar{height:14px}
+.trapbar .bar i.hi{background:var(--bad)}
+@media(max-width:520px){.trapbar{grid-template-columns:minmax(0,1fr) 36px}.trapbar .bar{grid-column:1/-1;order:3}}
+
+/* формы */
+textarea,input[type=text],select{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+label.f{display:block;font-weight:500;margin:12px 0 6px}
+.entry{background:var(--card);border-radius:var(--r);padding:16px 18px}
+.entry dl{margin:8px 0 0}.entry dt{font-size:14px;color:var(--mute)}.entry dd{margin:0 0 8px;white-space:pre-wrap}
+.answer{white-space:pre-wrap;background:var(--card);border-radius:var(--r);padding:20px;min-height:120px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;pointer-events:none;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px}
+footer summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:500;color:var(--ink)}
+footer textarea{min-height:72px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<claude-header>
+  <a class="logo" href="#today" aria-label="Книжный путь, на главную">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="5" width="5" height="18" rx="1" fill="#ffd43b"/><rect x="8" y="3" width="5" height="20" rx="1" fill="#5fd09f"/><rect x="15" y="6" width="5" height="17" rx="1" transform="rotate(-10 17 23)" fill="#ff8a7a"/></svg>
+    Книжный путь
+  </a>
+  <nav id="nav" class="scroll" aria-label="Разделы">
+    <a href="#today">Сегодня</a>
+    <a href="#path">Маршрут</a>
+    <a href="#library">Библиотека</a>
+    <a href="#spheres">Сферы</a>
+    <a href="#habits">Практика</a>
+    <a href="#cards">Карточки</a>
+    <a href="#tests">Тесты</a>
+    <a href="#journal">Дневник</a>
+    <a href="#mentor">Наставник</a>
+  </nav>
+</claude-header>
+<main id="view"><div class="band"><div class="wrap sect"><h1>Книжный путь</h1><p>Загрузка…</p></div></div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data-core.js"></script>
+<script src="data-books-1.js"></script>
+<script src="data-books-2.js"></script>
+<script src="data-path.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
